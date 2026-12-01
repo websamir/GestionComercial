@@ -52,19 +52,19 @@ export default function ConveniosDashboard() {
   const [fechaInicio, setFechaInicio] = useState('')
   const [fechaFin, setFechaFin] = useState('')
 
-  const load = () => {
+  const load = (inicio = fechaInicio, fin = fechaFin) => {
     setLoading(true)
     setError('')
     const params: any = {}
-    if (fechaInicio) params.fecha_inicio = fechaInicio
-    if (fechaFin) params.fecha_fin = fechaFin
+    if (inicio) params.fecha_inicio = inicio
+    if (fin) params.fecha_fin = fin
     getConveniosDashboard(params)
       .then(r => setData(r.data))
       .catch(() => setError('Error cargando datos de convenios'))
       .finally(() => setLoading(false))
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => { load('', '') }, [])
 
   if (loading) return <LoadingSpinner fullScreen />
   if (error) return (
@@ -97,12 +97,12 @@ export default function ConveniosDashboard() {
           <input type="date" value={fechaFin} onChange={e => setFechaFin(e.target.value)}
             className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
-        <button onClick={load}
+        <button onClick={() => load(fechaInicio, fechaFin)}
           className="px-4 py-1.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
           Aplicar
         </button>
         {(fechaInicio || fechaFin) && (
-          <button onClick={() => { setFechaInicio(''); setFechaFin(''); setTimeout(load, 0) }}
+          <button onClick={() => { setFechaInicio(''); setFechaFin(''); load('', '') }}
             className="px-3 py-1.5 border border-gray-200 text-sm text-gray-500 rounded-lg hover:bg-gray-50">
             Limpiar
           </button>
