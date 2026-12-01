@@ -1,5 +1,5 @@
 import { useState, useRef, DragEvent } from 'react'
-import { getUploadInfo, uploadExcel } from '../../api/company'
+import { getUploadInfo, uploadExcel, reloadFromDb } from '../../api/company'
 import type { UploadInfo } from '../../types'
 
 interface Props {
@@ -10,9 +10,24 @@ interface Props {
 export default function UploadExcel({ info, onUploaded }: Props) {
   const [dragging, setDragging] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [reloading, setReloading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
+
+  const handleReloadFromDb = async () => {
+    setReloading(true)
+    setError('')
+    setSuccess('')
+    try {
+      const res = await reloadFromDb()
+      setSuccess(`Datos recargados desde la base de datos: ${(res.data.total_rows ?? 0).toLocaleString('es-CO')} registros · Período: ${res.data.periodo ?? '—'}`)
+    } catch (err: any) {
+      setError(err?.response?.data?.detail || 'Error al recargar desde la base de datos')
+    } finally {
+      setReloading(false)
+    }
+  }
 
   const handleFile = async (file: File) => {
     if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
@@ -86,6 +101,28 @@ export default function UploadExcel({ info, onUploaded }: Props) {
             <p className="text-xs text-text-secondary">Formatos permitidos: .xlsx, .xls</p>
           </>
         )}
+      </div>
+
+      {/* Reload from DB button */}
+      <div className="mt-4 pt-4 border-t border-gray-100">
+        <p className="text-xs text-gray-400 mb-2">
+          Si los datos ya están en la base de datos (Supabase) y el servidor perdió la memoria, recarga sin subir archivo:
+        </p>
+        <button
+          onClick={handleReloadFromDb}
+          disabled={reloading}
+          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 disabled:opacity-50 transition-colors"
+        >
+          {reloading ? (
+            <span className="h-4 w-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin inline-block" />
+          ) : (
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M23 4v6h-6M1 20v-6h6"/>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+            </svg>
+          )}
+          Recargar desde base de datos
+        </button>
       </div>
 
       {error && (

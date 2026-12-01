@@ -25,6 +25,8 @@ export const uploadExcel = (file: File) => {
   })
 }
 
+export const reloadFromDb = () => client.post<any>('/admin/excel/reload-from-db')
+
 export const getAccessControl = () => client.get<any>('/admin/access-control')
 
 export const getConveniosDashboard = (params?: { fecha_inicio?: string; fecha_fin?: string }) =>
